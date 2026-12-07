@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,256 +6,192 @@
 <title>Beyond the Pages | Stories</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{
- background:#0c0c0c;color:#eee;
- font-family:Georgia,serif;
-}
-header{
- padding:22px 7%;display:flex;
- justify-content:space-between;align-items:center;
- border-bottom:1px solid #333;
-}
+body{background:#0c0c0c;color:#eee;font-family:Georgia,serif;}
+header{padding:22px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #333;}
 .logo{color:#d6b36a;font-size:25px}
 nav a{color:#ddd;text-decoration:none;margin-left:20px}
-.hero{
- text-align:center;padding:100px 20px;
- background:linear-gradient(120deg,#17130c,#090909);
-}
+.hero{text-align:center;padding:100px 20px;background:linear-gradient(120deg,#17130c,#090909);}
 .hero h1{font-size:48px;color:#d6b36a}
 .hero p{margin:20px;color:#bbb;font-size:18px}
-.btn{
- display:inline-block;padding:13px 25px;
- background:#c7a35c;color:#111;
- text-decoration:none;border-radius:4px;
- font-weight:bold;border:0;cursor:pointer;
-}
+.btn{display:inline-block;padding:13px 25px;background:#c7a35c;color:#111;text-decoration:none;border-radius:4px;font-weight:bold;border:0;cursor:pointer;}
 section{padding:55px 7%}
 h2{color:#d6b36a;margin-bottom:25px}
-.categories{
- display:flex;flex-wrap:wrap;gap:12px;
- margin-bottom:30px
-}
-.categories button{
- background:#222;color:#d6b36a;
- border:1px solid #806633;padding:10px 18px;
- cursor:pointer;border-radius:4px
-}
-.stories{
- display:grid;grid-template-columns:
- repeat(auto-fit,minmax(220px,1fr));gap:25px
-}
-.card{
- background:#191919;border:1px solid #333;
- border-radius:7px;overflow:hidden
-}
+.categories{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:30px}
+.categories button{background:#222;color:#d6b36a;border:1px solid #806633;padding:10px 18px;cursor:pointer;border-radius:4px}
+.stories{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:25px}
+.card{background:#191919;border:1px solid #333;border-radius:7px;overflow:hidden}
 .card img{width:100%;height:250px;object-fit:cover}
 .card-content{padding:18px}
 .card h3{color:#d6b36a;margin-bottom:10px}
 .card p{color:#aaa;margin-bottom:15px}
 .card button{margin-top:12px}
-.price{
- text-align:center;background:#17130c;
- border:1px solid #9c7b3e;
- padding:35px;border-radius:8px;
- max-width:430px;margin:auto
-}
+.price{text-align:center;background:#17130c;border:1px solid #9c7b3e;padding:35px;border-radius:8px;max-width:430px;margin:auto}
 .price h3{font-size:35px;color:#d6b36a;margin:15px}
 .price p{margin:12px;color:#bbb}
-footer{
- text-align:center;padding:30px;
- color:#888;border-top:1px solid #333
-}
+footer{text-align:center;padding:30px;color:#888;border-top:1px solid #333}
 #reader{display:none;padding:35px 7%;line-height:1.9}
 #reader h2{margin-bottom:15px}
 #reader p{margin-bottom:20px}
 #reader button{margin:10px 10px 10px 0}
 @media(max-width:600px){
- header{flex-direction:column;gap:15px}
- nav a{margin:5px;font-size:13px}
- .hero h1{font-size:34px}
+header{flex-direction:column;gap:15px}
+nav a{margin:5px;font-size:13px}
+.hero h1{font-size:34px}
 }
 </style>
 </head>
 <body>
 
 <header>
- <div class="logo">Beyond the Pages</div>
- <nav>
-  <a href="#home">Home</a>
-  <a href="#stories">Stories</a>
-  <a href="#membership">Membership</a>
- </nav>
+<div class="logo">Beyond the Pages</div>
+<nav>
+<a href="#home">Home</a>
+<a href="#stories">Stories</a>
+<a href="#membership">Membership</a>
+</nav>
 </header>
 
 <div class="hero" id="home">
- <h1>Beyond the Pages</h1>
- <p>Every story has a world beyond its pages.</p>
- <a href="#stories" class="btn">Explore Stories</a>
+<h1>Beyond the Pages</h1>
+<p>Every story has a world beyond its pages.</p>
+<a href="#stories" class="btn">Explore Stories</a>
 </div>
 
 <section id="stories">
- <h2>Explore Our Stories</h2>
- <div class="categories">
-  <button onclick="filterStories('All')">All</button>
-  <button onclick="filterStories('Horror')">Horror</button>
-  <button onclick="filterStories('Thriller')">Thriller</button>
-  <button onclick="filterStories('Romance')">Romance</button>
-  <button onclick="filterStories('Mystery')">Mystery</button>
-  <button onclick="filterStories('Suspense')">Suspense</button>
- </div>
- <div class="stories" id="storyList"></div>
+<h2>Explore Our Stories</h2>
+<div class="categories">
+<button onclick="filterStories('All')">All</button>
+<button onclick="filterStories('Horror')">Horror</button>
+<button onclick="filterStories('Thriller')">Thriller</button>
+<button onclick="filterStories('Romance')">Romance</button>
+<button onclick="filterStories('Mystery')">Mystery</button>
+<button onclick="filterStories('Suspense')">Suspense</button>
+</div>
+<div class="stories" id="storyList"></div>
 </section>
 
 <section id="membership">
- <div class="price">
-  <h2>Premium Membership</h2>
-  <p>Enjoy exclusive stories and chapters.</p>
-  <h3>₹599 / Month</h3>
-  <p>2 Days Free Trial</p>
-  <p>Unlimited Premium Reading</p>
-  <p>Chapter-wise Story Access</p>
-  <button class="btn" onclick="alert('Payment gateway setup is pending. Subscription is not active yet.')">
-   Start Free Trial
-  </button>
- </div>
+<div class="price">
+<h2>Premium Membership</h2>
+<p>Enjoy exclusive stories and chapters.</p>
+<h3>₹599 / Month</h3>
+<p>2 Days Free Trial</p>
+<p>Unlimited Premium Reading</p>
+<p>Chapter-wise Story Access</p>
+<button class="btn" onclick="alert('Payment gateway setup is pending. Subscription is not active yet.')">Start Free Trial</button>
+</div>
 </section>
 
 <div id="reader">
- <h2 id="chapterTitle"></h2>
- <div id="chapterText"></div>
- <button class="btn" onclick="previousChapter()">Previous Chapter</button>
- <button class="btn" onclick="nextChapter()">Next Chapter</button>
- <button class="btn" onclick="closeReader()">Back to Stories</button>
+<h2 id="chapterTitle"></h2>
+<div id="chapterText"></div>
+<button class="btn" onclick="previousChapter()">Previous Chapter</button>
+<button class="btn" onclick="nextChapter()">Next Chapter</button>
+<button class="btn" onclick="closeReader()">Back to Stories</button>
 </div>
 
 <footer>
- <p>© 2026 Beyond the Pages. All Rights Reserved.</p>
- <p>Stories that stay with you.</p>
+<p>© 2026 Beyond the Pages. All Rights Reserved.</p>
+<p>Stories that stay with you.</p>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
 <script>
-const stories = [
- {
-  title:"The Forgotten House",
-  category:"Horror",
-  image:"https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=600",
-  chapters:[
-   {title:"Chapter 1: The Beginning",
-    text:"Every night, a strange light appeared in the window of the abandoned house. Nobody in the village knew who lived there. Yet someone was always watching."},
-   {title:"Chapter 2: The Secret",
-    text:"When Arjun finally opened the old wooden door, he discovered a photograph with his own name written on the back."}
-  ]
- },
- {
-  title:"The Last Message",
-  category:"Mystery",
-  image:"https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=600",
-  chapters:[
-   {title:"Chapter 1: Unknown Number",
-    text:"At midnight, a message arrived from a number that had been disconnected ten years ago."},
-   {title:"Chapter 2: The Reply",
-    text:"She typed one word: Who? The reply came instantly. You already know me."}
-  ]
- },
- {
-  title:"A Love Beyond Time",
-  category:"Romance",
-  image:"https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=600",
-  chapters:[
-   {title:"Chapter 1: The Meeting",
-    text:"They met on a rainy evening. Neither knew that one ordinary conversation would change their lives."},
-   {title:"Chapter 2: The Promise",
-    text:"Before leaving, he promised that their story would never end."}
-  ]
- },
- {
-  title:"The Silent Witness",
-  category:"Thriller",
-  image:"https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=600",
-  chapters:[
-   {title:"Chapter 1: The Discovery",
-    text:"The detective found a clue that everyone else had overlooked. Someone in the room was lying."}
-  ]
- }
-];
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-let currentStory=null;
-let currentChapter=0;
+let stories = [];
+let currentStory = null;
+let currentChapter = 0;
+
+async function loadStories(){
+  const list = document.getElementById("storyList");
+  list.textContent = "Loading stories...";
+  const { data, error } = await db.from("stories").select("*").order("id");
+  if(error){
+    list.textContent = "Could not load stories. Please try again later.";
+    console.error(error);
+    return;
+  }
+  stories = data;
+  showStories(stories);
+}
 
 function showStories(items){
- const list=document.getElementById("storyList");
- list.innerHTML="";
- items.forEach((story,index)=>{
-  const card=document.createElement("div");
-  card.className="card";
-  const img=document.createElement("img");
-  img.src=story.image;
-  img.alt=story.title;
-  const content=document.createElement("div");
-  content.className="card-content";
-  const title=document.createElement("h3");
-  title.textContent=story.title;
-  const category=document.createElement("p");
-  category.textContent=story.category;
-  const button=document.createElement("button");
-  button.className="btn";
-  button.textContent="Read Story";
-  button.onclick=()=>openStory(story);
-  content.append(title,category,button);
-  card.append(img,content);
-  list.append(card);
- });
+  const list = document.getElementById("storyList");
+  list.innerHTML = "";
+  if(items.length === 0){
+    list.textContent = "No stories in this category yet.";
+    return;
+  }
+  items.forEach((story)=>{
+    const card = document.createElement("div");
+    card.className = "card";
+    const img = document.createElement("img");
+    img.src = story.image;
+    img.alt = story.title;
+    const content = document.createElement("div");
+    content.className = "card-content";
+    const title = document.createElement("h3");
+    title.textContent = story.title;
+    const category = document.createElement("p");
+    category.textContent = story.category;
+    const button = document.createElement("button");
+    button.className = "btn";
+    button.textContent = "Read Story";
+    button.onclick = ()=>openStory(story);
+    content.append(title, category, button);
+    card.append(img, content);
+    list.append(card);
+  });
 }
 
 function filterStories(category){
- showStories(category==="All"
- ?stories:stories.filter(s=>s.category===category));
+  showStories(category === "All" ? stories : stories.filter(s=>s.category === category));
 }
 
 function openStory(story){
- currentStory=story;
- currentChapter=0;
- document.getElementById("stories").style.display="none";
- document.getElementById("membership").style.display="none";
- document.querySelector(".hero").style.display="none";
- document.getElementById("reader").style.display="block";
- showChapter();
- window.scrollTo(0,0);
+  currentStory = story;
+  currentChapter = 0;
+  document.getElementById("stories").style.display = "none";
+  document.getElementById("membership").style.display = "none";
+  document.querySelector(".hero").style.display = "none";
+  document.getElementById("reader").style.display = "block";
+  showChapter();
+  window.scrollTo(0,0);
 }
 
 function showChapter(){
- const chapter=currentStory.chapters[currentChapter];
- document.getElementById("chapterTitle").textContent=
- currentStory.title+" — "+chapter.title;
- document.getElementById("chapterText").textContent=chapter.text;
+  const chapter = currentStory.chapters[currentChapter];
+  document.getElementById("chapterTitle").textContent = currentStory.title + " — " + chapter.title;
+  document.getElementById("chapterText").textContent = chapter.text;
 }
 
 function nextChapter(){
- if(currentChapter<currentStory.chapters.length-1){
- currentChapter++;
- showChapter();
- }else{
- alert("You have reached the last chapter.");
- }
+  if(currentChapter < currentStory.chapters.length - 1){
+    currentChapter++;
+    showChapter();
+  }else{
+    alert("You have reached the last chapter.");
+  }
 }
 
 function previousChapter(){
- if(currentChapter>0){
- currentChapter--;
- showChapter();
- }
+  if(currentChapter > 0){
+    currentChapter--;
+    showChapter();
+  }
 }
 
 function closeReader(){
- document.getElementById("reader").style.display="none";
- document.getElementById("stories").style.display="block";
- document.getElementById("membership").style.display="block";
- document.querySelector(".hero").style.display="block";
- window.scrollTo(0,0);
+  document.getElementById("reader").style.display = "none";
+  document.getElementById("stories").style.display = "block";
+  document.getElementById("membership").style.display = "block";
+  document.querySelector(".hero").style.display = "block";
+  window.scrollTo(0,0);
 }
 
-showStories(stories);
+loadStories();
 </script>
 </body>
 </html>
-
