@@ -74,7 +74,7 @@ nav a{margin:5px;font-size:13px}
 <div class="price">
 <h2>Premium Membership</h2>
 <p>Enjoy exclusive stories and chapters.</p>
-<h3>₹599 / Month</h3>
+<h3>₹149 / Month</h3>
 <p>2 Days Free Trial</p>
 <p>Unlimited Premium Reading</p>
 <p>Chapter-wise Story Access</p>
@@ -105,93 +105,107 @@ let currentStory = null;
 let currentChapter = 0;
 
 async function loadStories(){
-  const list = document.getElementById("storyList");
-  list.textContent = "Loading stories...";
-  const { data, error } = await db.from("stories").select("*").order("id");
-  if(error){
-    list.textContent = "Could not load stories. Please try again later.";
-    console.error(error);
-    return;
-  }
-  stories = data;
-  showStories(stories);
+const list = document.getElementById("storyList");
+list.textContent = "Loading stories...";
+
+const { data, error } = await db.from("stories").select("*").order("id");
+
+if(error){
+list.textContent = "Could not load stories. Please try again later.";
+console.error(error);
+return;
+}
+
+stories = data;
+showStories(stories);
 }
 
 function showStories(items){
-  const list = document.getElementById("storyList");
-  list.innerHTML = "";
-  if(items.length === 0){
-    list.textContent = "No stories in this category yet.";
-    return;
-  }
-  items.forEach((story)=>{
-    const card = document.createElement("div");
-    card.className = "card";
-    const img = document.createElement("img");
-    img.src = story.image;
-    img.alt = story.title;
-    const content = document.createElement("div");
-    content.className = "card-content";
-    const title = document.createElement("h3");
-    title.textContent = story.title;
-    const category = document.createElement("p");
-    category.textContent = story.category;
-    const button = document.createElement("button");
-    button.className = "btn";
-    button.textContent = "Read Story";
-    button.onclick = ()=>openStory(story);
-    content.append(title, category, button);
-    card.append(img, content);
-    list.append(card);
-  });
+const list = document.getElementById("storyList");
+list.innerHTML = "";
+
+if(items.length === 0){
+list.textContent = "No stories in this category yet.";
+return;
+}
+
+items.forEach((story)=>{
+const card = document.createElement("div");
+card.className = "card";
+
+const img = document.createElement("img");
+img.src = story.image;
+img.alt = story.title;
+
+const content = document.createElement("div");
+content.className = "card-content";
+
+const title = document.createElement("h3");
+title.textContent = story.title;
+
+const category = document.createElement("p");
+category.textContent = story.category;
+
+const button = document.createElement("button");
+button.className = "btn";
+button.textContent = "Read Story";
+button.onclick = ()=>openStory(story);
+
+content.append(title, category, button);
+card.append(img, content);
+list.append(card);
+});
 }
 
 function filterStories(category){
-  showStories(category === "All" ? stories : stories.filter(s=>s.category === category));
+showStories(category === "All" ? stories : stories.filter(s=>s.category === category));
 }
 
 function openStory(story){
-  currentStory = story;
-  currentChapter = 0;
-  document.getElementById("stories").style.display = "none";
-  document.getElementById("membership").style.display = "none";
-  document.querySelector(".hero").style.display = "none";
-  document.getElementById("reader").style.display = "block";
-  showChapter();
-  window.scrollTo(0,0);
+currentStory = story;
+currentChapter = 0;
+
+document.getElementById("stories").style.display = "none";
+document.getElementById("membership").style.display = "none";
+document.querySelector(".hero").style.display = "none";
+document.getElementById("reader").style.display = "block";
+
+showChapter();
+window.scrollTo(0,0);
 }
 
 function showChapter(){
-  const chapter = currentStory.chapters[currentChapter];
-  document.getElementById("chapterTitle").textContent = currentStory.title + " — " + chapter.title;
-  document.getElementById("chapterText").textContent = chapter.text;
+const chapter = currentStory.chapters[currentChapter];
+document.getElementById("chapterTitle").textContent = currentStory.title + " — " + chapter.title;
+document.getElementById("chapterText").textContent = chapter.text;
 }
 
 function nextChapter(){
-  if(currentChapter < currentStory.chapters.length - 1){
-    currentChapter++;
-    showChapter();
-  }else{
-    alert("You have reached the last chapter.");
-  }
+if(currentChapter < currentStory.chapters.length - 1){
+currentChapter++;
+showChapter();
+}else{
+alert("You have reached the last chapter.");
+}
 }
 
 function previousChapter(){
-  if(currentChapter > 0){
-    currentChapter--;
-    showChapter();
-  }
+if(currentChapter > 0){
+currentChapter--;
+showChapter();
+}
 }
 
 function closeReader(){
-  document.getElementById("reader").style.display = "none";
-  document.getElementById("stories").style.display = "block";
-  document.getElementById("membership").style.display = "block";
-  document.querySelector(".hero").style.display = "block";
-  window.scrollTo(0,0);
+document.getElementById("reader").style.display = "none";
+document.getElementById("stories").style.display = "block";
+document.getElementById("membership").style.display = "block";
+document.querySelector(".hero").style.display = "block";
+window.scrollTo(0,0);
 }
 
 loadStories();
 </script>
+
 </body>
 </html>
