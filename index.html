@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Beyond the Pages | Stories</title>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:#0c0c0c;color:#eee;font-family:Georgia,serif;}
@@ -34,6 +35,13 @@ footer{text-align:center;padding:30px;color:#888;border-top:1px solid #333}
 #reader p{margin-bottom:20px}
 #reader button{margin:10px 10px 10px 0}
 #chapterText{white-space:pre-wrap;margin-bottom:20px}
+#authBox{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:50;align-items:center;justify-content:center}
+#authBox .box{background:#17130c;border:1px solid #9c7b3e;border-radius:8px;padding:30px;width:90%;max-width:360px}
+#authBox h3{color:#d6b36a;margin-bottom:15px}
+#authBox input{width:100%;padding:12px;margin-bottom:12px;background:#222;border:1px solid #806633;color:#eee;border-radius:4px;font-size:16px}
+#authBox .btn{width:100%;margin-bottom:10px}
+#authMsg{color:#ff8a80;margin-bottom:10px;min-height:20px;font-size:14px}
+.linkbtn{background:none;border:0;color:#d6b36a;cursor:pointer;text-decoration:underline;font-size:14px}
 @media(max-width:600px){
 header{flex-direction:column;gap:15px}
 nav a{margin:5px;font-size:13px}
@@ -79,7 +87,7 @@ nav a{margin:5px;font-size:13px}
 <p>2 Days Free Trial</p>
 <p>Unlimited Premium Reading</p>
 <p>Chapter-wise Story Access</p>
-<button class="btn" onclick="alert('Payment gateway setup is pending. Subscription is not active yet.')">Start Free Trial</button>
+<button class="btn" onclick="startMembership()">Start Free Trial</button>
 </div>
 </section>
 
@@ -91,6 +99,18 @@ nav a{margin:5px;font-size:13px}
 <button class="btn" onclick="closeReader()">Back to Stories</button>
 </div>
 
+<div id="authBox">
+<div class="box">
+<h3 id="authTitle">खाता बनाइए</h3>
+<input id="authMobile" type="tel" maxlength="10" placeholder="मोबाइल नंबर (10 अंक)">
+<input id="authPass" type="password" placeholder="पासवर्ड (कम से कम 6 अक्षर)">
+<div id="authMsg"></div>
+<button class="btn" id="authSubmit" onclick="submitAuth()">साइन-अप करें</button>
+<button class="linkbtn" onclick="toggleAuthMode()" id="authToggle">पहले से खाता है? लॉगिन करें</button>
+<br><button class="linkbtn" onclick="closeAuth()">बंद करें</button>
+</div>
+</div>
+
 <footer>
 <p>© 2026 Beyond the Pages. All Rights Reserved.</p>
 <p>Stories that stay with you.</p>
@@ -98,7 +118,6 @@ nav a{margin:5px;font-size:13px}
 
 <script>
 const API_URL = "https://story-api.beyondthepages.workers.dev/";
-
 let stories = [];
 let currentStory = null;
 let currentChapter = 0;
@@ -106,7 +125,6 @@ let currentChapter = 0;
 async function loadStories(){
 const list = document.getElementById("storyList");
 list.textContent = "Loading stories...";
-
 try{
 const response = await fetch(API_URL);
 if(!response.ok){ throw new Error("Server error"); }
@@ -121,34 +139,26 @@ console.error(error);
 function showStories(items){
 const list = document.getElementById("storyList");
 list.innerHTML = "";
-
 if(items.length === 0){
 list.textContent = "No stories in this category yet.";
 return;
 }
-
 items.forEach((story)=>{
 const card = document.createElement("div");
 card.className = "card";
-
 const img = document.createElement("img");
 img.src = story.image;
 img.alt = story.title;
-
 const content = document.createElement("div");
 content.className = "card-content";
-
 const title = document.createElement("h3");
 title.textContent = story.title;
-
 const category = document.createElement("p");
 category.textContent = story.category;
-
 const button = document.createElement("button");
 button.className = "btn";
 button.textContent = "Read Story";
 button.onclick = ()=>openStory(story);
-
 content.append(title, category, button);
 card.append(img, content);
 list.append(card);
@@ -162,12 +172,10 @@ showStories(category === "All" ? stories : stories.filter(s=>s.category === cate
 function openStory(story){
 currentStory = story;
 currentChapter = 0;
-
 document.getElementById("stories").style.display = "none";
 document.getElementById("membership").style.display = "none";
 document.querySelector(".hero").style.display = "none";
 document.getElementById("reader").style.display = "block";
-
 showChapter();
 window.scrollTo(0,0);
 }
@@ -208,6 +216,103 @@ closeReader();
 setTimeout(()=>{
 document.getElementById(id).scrollIntoView();
 }, 0);
+}
+
+let authMode = "signup";
+let token = localStorage.getItem("btp_token") || "";
+
+function openAuth(){
+document.getElementById("authBox").style.display = "flex";
+document.getElementById("authMsg").textContent = "";
+}
+
+function closeAuth(){
+document.getElementById("authBox").style.display = "none";
+}
+
+function toggleAuthMode(){
+authMode = authMode === "signup" ? "login" : "signup";
+document.getElementById("authTitle").textContent = authMode === "signup" ? "खाता बनाइए" : "लॉगिन कीजिए";
+document.getElementById("authSubmit").textContent = authMode === "signup" ? "साइन-अप करें" : "लॉगिन करें";
+document.getElementById("authToggle").textContent = authMode === "signup" ? "पहले से खाता है? लॉगिन करें" : "नया खाता बनाएँ";
+document.getElementById("authMsg").textContent = "";
+}
+
+async function submitAuth(){
+const mobile = document.getElementById("authMobile").value.trim();
+const password = document.getElementById("authPass").value;
+const msg = document.getElementById("authMsg");
+msg.textContent = "";
+try{
+const res = await fetch(API_URL + (authMode === "signup" ? "signup" : "login"), {
+method: "POST",
+headers: {"Content-Type": "application/json"},
+body: JSON.stringify({mobile, password})
+});
+const data = await res.json();
+if(!res.ok){ msg.textContent = data.error || "कुछ गड़बड़ हुई"; return; }
+token = data.token;
+localStorage.setItem("btp_token", token);
+closeAuth();
+if(data.subscribed){
+alert("आपकी मेंबरशिप चालू है।");
+} else {
+startPayment();
+}
+}catch(e){
+msg.textContent = "नेटवर्क की दिक्कत, दोबारा कोशिश कीजिए";
+}
+}
+
+async function startMembership(){
+if(!token){ openAuth(); return; }
+const res = await fetch(API_URL + "me", {headers: {Authorization: "Bearer " + token}});
+if(!res.ok){
+localStorage.removeItem("btp_token");
+token = "";
+openAuth();
+return;
+}
+const me = await res.json();
+if(me.subscribed){ alert("आपकी मेंबरशिप पहले से चालू है।"); return; }
+startPayment();
+}
+
+async function startPayment(){
+try{
+const res = await fetch(API_URL + "create-subscription", {
+method: "POST",
+headers: {Authorization: "Bearer " + token}
+});
+const data = await res.json();
+if(!res.ok){ alert(data.error || "सब्सक्रिप्शन नहीं बन पाया"); return; }
+const options = {
+key: data.key_id,
+subscription_id: data.subscription_id,
+name: "Beyond the Pages",
+description: "Premium Membership - 2 दिन फ्री ट्रायल",
+handler: async function(response){
+const v = await fetch(API_URL + "verify-payment", {
+method: "POST",
+headers: {
+"Content-Type": "application/json",
+Authorization: "Bearer " + token
+},
+body: JSON.stringify(response)
+});
+const result = await v.json();
+if(v.ok && result.ok){
+alert("मेंबरशिप चालू हो गई, धन्यवाद!");
+} else {
+alert("पेमेंट की पुष्टि नहीं हो पाई, सपोर्ट से संपर्क कीजिए।");
+}
+},
+theme: {color: "#c7a35c"}
+};
+new Razorpay(options).open();
+}catch(e){
+alert("नेटवर्क की दिक्कत, दोबारा कोशिश कीजिए");
+}
 }
 
 loadStories();
