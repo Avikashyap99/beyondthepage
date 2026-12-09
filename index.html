@@ -31,6 +31,9 @@ h2{color:#d6b36a;margin-bottom:25px}
 .price p{margin:12px;color:#bbb}
 .price .active-msg{color:#8bc34a;font-size:20px;font-weight:bold;margin:20px 0}
 footer{text-align:center;padding:30px;color:#888;border-top:1px solid #333}
+footer .footer-links{margin-bottom:15px}
+footer .footer-links a{color:#d6b36a;text-decoration:none;margin:0 12px;font-size:14px}
+footer .footer-links a:hover{text-decoration:underline}
 #reader{display:none;padding:35px 7%;line-height:1.9}
 #reader h2{margin-bottom:15px}
 #reader p{margin-bottom:20px}
@@ -94,12 +97,12 @@ nav a{margin:5px;font-size:13px}
 <div class="price">
 <h2>Premium Membership</h2>
 <p>Enjoy exclusive stories and chapters.</p>
-<h3>₹149 / Month</h3>
-<p>2 Days Free Trial</p>
+<h3>₹49 / 30 Days</h3>
+<p>One-time payment, no auto-renewal</p>
 <p>Unlimited Premium Reading</p>
 <p>Chapter-wise Story Access</p>
-<div class="active-msg" id="activeMsg" style="display:none">✅ आप मेंबरशिप ले चुके हैं</div>
-<button class="btn" id="memberBtn" onclick="startMembership()">Start Free Trial</button>
+<div class="active-msg" id="activeMsg" style="display:none">✅ You are already a member</div>
+<button class="btn" id="memberBtn" onclick="startMembership()">Get Access</button>
 </div>
 </section>
 
@@ -113,24 +116,31 @@ nav a{margin:5px;font-size:13px}
 
 <div id="authBox">
 <div class="box">
-<h3 id="authTitle">खाता बनाइए</h3>
-<input id="authName" type="text" maxlength="50" placeholder="आपका नाम">
-<input id="authMobile" type="tel" maxlength="10" placeholder="मोबाइल नंबर (10 अंक)">
-<input id="authPass" type="password" placeholder="पासवर्ड (कम से कम 6 अक्षर)">
+<h3 id="authTitle">Create Account</h3>
+<input id="authName" type="text" maxlength="50" placeholder="Your name">
+<input id="authMobile" type="tel" maxlength="10" placeholder="Mobile number (10 digits)">
+<input id="authPass" type="password" placeholder="Password (at least 6 characters)">
 <div id="authMsg"></div>
-<button class="btn" id="authSubmit" onclick="submitAuth()">साइन-अप करें</button>
-<button class="linkbtn" onclick="toggleAuthMode()" id="authToggle">पहले से खाता है? लॉगिन करें</button>
-<br><button class="linkbtn" onclick="closeAuth()">बंद करें</button>
+<button class="btn" id="authSubmit" onclick="submitAuth()">Sign Up</button>
+<button class="linkbtn" onclick="toggleAuthMode()" id="authToggle">Already have an account? Log in</button>
+<br><button class="linkbtn" onclick="closeAuth()">Close</button>
 </div>
 </div>
 
 <footer>
+<div class="footer-links">
+<a href="terms.html">Terms and Conditions</a>
+<a href="privacy.html">Privacy Policy</a>
+<a href="refund.html">Refund Policy</a>
+<a href="contact.html">Contact and Support</a>
+</div>
 <p>© 2026 Beyond the Pages. All Rights Reserved.</p>
 <p>Stories that stay with you.</p>
 </footer>
 
 <script>
 const API_URL = "https://story-api.beyondthepages.workers.dev/";
+
 let stories = [];
 let currentStory = null;
 let currentChapter = 0;
@@ -194,7 +204,7 @@ showChapter();
 window.scrollTo(0,0);
 }
 
-/* पहला चैप्टर सबके लिए, आगे के चैप्टर Worker से, सिर्फ मेंबर को */
+/* The first chapter is free for everyone. Later chapters come from the Worker, for members only. */
 async function showChapter(){
 const chapter = currentStory.chapters[currentChapter];
 const titleEl = document.getElementById("chapterTitle");
@@ -221,25 +231,24 @@ textEl.textContent = data.text;
 window.scrollTo(0,0);
 return;
 }
-
 if(data.error === "login_required"){
-textEl.textContent = "🔒 आगे पढ़ने के लिए खाता बनाइए और मेंबरशिप लीजिए।";
+textEl.textContent = "🔒 Create an account and get access to keep reading.";
 currentChapter--;
 authMode = "signup";
 openAuth();
 return;
 }
 if(data.error === "membership_required"){
-textEl.textContent = "🔒 ये चैप्टर सिर्फ मेंबर्स के लिए है। मेंबरशिप लेने के लिए नीचे के बटन से शुरू कीजिए।";
+textEl.textContent = "🔒 This chapter is for members only. Use the button below to get access.";
 currentChapter--;
-alert("आगे के चैप्टर के लिए मेंबरशिप चाहिए।");
+alert("You need a membership to read further chapters.");
 closeReader();
 goTo("membership");
 return;
 }
-textEl.textContent = data.error || "कुछ गड़बड़ हुई";
+textEl.textContent = data.error || "Something went wrong";
 }catch(e){
-textEl.textContent = "नेटवर्क की दिक्कत, दोबारा कोशिश कीजिए";
+textEl.textContent = "Network problem, please try again";
 }
 }
 
@@ -278,9 +287,9 @@ let token = localStorage.getItem("btp_token") || "";
 
 function updateAuthUI(){
 document.getElementById("authName").style.display = authMode === "signup" ? "block" : "none";
-document.getElementById("authTitle").textContent = authMode === "signup" ? "खाता बनाइए" : "लॉगिन कीजिए";
-document.getElementById("authSubmit").textContent = authMode === "signup" ? "साइन-अप करें" : "लॉगिन करें";
-document.getElementById("authToggle").textContent = authMode === "signup" ? "पहले से खाता है? लॉगिन करें" : "नया खाता बनाएँ";
+document.getElementById("authTitle").textContent = authMode === "signup" ? "Create Account" : "Log In";
+document.getElementById("authSubmit").textContent = authMode === "signup" ? "Sign Up" : "Log In";
+document.getElementById("authToggle").textContent = authMode === "signup" ? "Already have an account? Log in" : "Create a new account";
 document.getElementById("authMsg").textContent = "";
 }
 
@@ -288,16 +297,8 @@ function openAuth(){
 document.getElementById("authBox").style.display = "flex";
 updateAuthUI();
 }
-
-function openAuthMode(mode){
-authMode = mode;
-openAuth();
-}
-
-function closeAuth(){
-document.getElementById("authBox").style.display = "none";
-}
-
+function openAuthMode(mode){ authMode = mode; openAuth(); }
+function closeAuth(){ document.getElementById("authBox").style.display = "none"; }
 function toggleAuthMode(){
 authMode = authMode === "signup" ? "login" : "signup";
 updateAuthUI();
@@ -306,15 +307,13 @@ updateAuthUI();
 function showLoggedIn(name){
 document.getElementById("loginLink").style.display = "none";
 document.getElementById("userBar").style.display = "inline-flex";
-document.getElementById("userGreeting").textContent = "नमस्ते, " + (name || "दोस्त");
+document.getElementById("userGreeting").textContent = "Hello, " + (name || "friend");
 }
-
 function showLoggedOut(){
 document.getElementById("loginLink").style.display = "inline";
 document.getElementById("userBar").style.display = "none";
 setSubscribedUI(false);
 }
-
 function setSubscribedUI(subscribed){
 isSubscribed = subscribed;
 document.getElementById("activeMsg").style.display = subscribed ? "block" : "none";
@@ -340,9 +339,7 @@ return;
 const me = await res.json();
 showLoggedIn(me.name);
 setSubscribedUI(!!me.subscribed);
-}catch(e){
-console.error(e);
-}
+}catch(e){ console.error(e); }
 }
 
 async function submitAuth(){
@@ -353,7 +350,7 @@ const msg = document.getElementById("authMsg");
 msg.textContent = "";
 
 if(authMode === "signup" && name.length < 2){
-msg.textContent = "कृपया अपना नाम लिखिए";
+msg.textContent = "Please enter your name";
 return;
 }
 
@@ -366,7 +363,7 @@ body: JSON.stringify(payload)
 });
 const data = await res.json();
 if(!res.ok){
-msg.textContent = data.error || "कुछ गड़बड़ हुई";
+msg.textContent = data.error || "Something went wrong";
 return;
 }
 token = data.token;
@@ -375,12 +372,12 @@ closeAuth();
 showLoggedIn(data.name || name);
 setSubscribedUI(!!data.subscribed);
 if(data.subscribed){
-alert("आपकी मेंबरशिप चालू है।");
+alert("Your membership is active.");
 } else {
 startPayment();
 }
 }catch(e){
-msg.textContent = "नेटवर्क की दिक्कत, दोबारा कोशिश कीजिए";
+msg.textContent = "Network problem, please try again";
 }
 }
 
@@ -404,7 +401,7 @@ const me = await res.json();
 showLoggedIn(me.name);
 if(me.subscribed){
 setSubscribedUI(true);
-alert("आप मेंबरशिप ले चुके हैं।");
+alert("You are already a member.");
 return;
 }
 startPayment();
@@ -418,14 +415,14 @@ headers: {Authorization: "Bearer " + token}
 });
 const data = await res.json();
 if(!res.ok){
-alert(data.error || "सब्सक्रिप्शन नहीं बन पाया");
+alert(data.error || "Could not start the payment");
 return;
 }
 const options = {
 key: data.key_id,
 subscription_id: data.subscription_id,
 name: "Beyond the Pages",
-description: "Premium Membership - 2 दिन फ्री ट्रायल",
+description: "Premium Membership - 30 days access",
 handler: async function(response){
 const v = await fetch(API_URL + "verify-payment", {
 method: "POST",
@@ -438,16 +435,16 @@ body: JSON.stringify(response)
 const result = await v.json();
 if(v.ok && result.ok){
 setSubscribedUI(true);
-alert("मेंबरशिप चालू हो गई, धन्यवाद!");
+alert("Your membership is now active. Thank you!");
 } else {
-alert("पेमेंट की पुष्टि नहीं हो पाई, सपोर्ट से संपर्क कीजिए।");
+alert("We could not confirm your payment. Please contact support.");
 }
 },
 theme: {color: "#c7a35c"}
 };
 new Razorpay(options).open();
 }catch(e){
-alert("नेटवर्क की दिक्कत, दोबारा कोशिश कीजिए");
+alert("Network problem, please try again");
 }
 }
 
