@@ -33,6 +33,7 @@ footer{text-align:center;padding:30px;color:#888;border-top:1px solid #333}
 #reader h2{margin-bottom:15px}
 #reader p{margin-bottom:20px}
 #reader button{margin:10px 10px 10px 0}
+#chapterText{white-space:pre-wrap;margin-bottom:20px}
 @media(max-width:600px){
 header{flex-direction:column;gap:15px}
 nav a{margin:5px;font-size:13px}
@@ -45,9 +46,9 @@ nav a{margin:5px;font-size:13px}
 <header>
 <div class="logo">Beyond the Pages</div>
 <nav>
-<a href="#home">Home</a>
-<a href="#stories">Stories</a>
-<a href="#membership">Membership</a>
+<a href="#home" onclick="goTo('home')">Home</a>
+<a href="#stories" onclick="goTo('stories')">Stories</a>
+<a href="#membership" onclick="goTo('membership')">Membership</a>
 </nav>
 </header>
 
@@ -175,6 +176,7 @@ function showChapter(){
 const chapter = currentStory.chapters[currentChapter];
 document.getElementById("chapterTitle").textContent = currentStory.title + " — " + chapter.title;
 document.getElementById("chapterText").textContent = chapter.text;
+window.scrollTo(0,0);
 }
 
 function nextChapter(){
@@ -199,6 +201,13 @@ document.getElementById("stories").style.display = "block";
 document.getElementById("membership").style.display = "block";
 document.querySelector(".hero").style.display = "block";
 window.scrollTo(0,0);
+}
+
+function goTo(id){
+closeReader();
+setTimeout(()=>{
+document.getElementById(id).scrollIntoView();
+}, 0);
 }
 
 loadStories();
