@@ -29,6 +29,7 @@ h2{color:#d6b36a;margin-bottom:25px}
 .price{text-align:center;background:#17130c;border:1px solid #9c7b3e;padding:35px;border-radius:8px;max-width:430px;margin:auto}
 .price h3{font-size:35px;color:#d6b36a;margin:15px}
 .price p{margin:12px;color:#bbb}
+.price .active-msg{color:#8bc34a;font-size:20px;font-weight:bold;margin:20px 0}
 footer{text-align:center;padding:30px;color:#888;border-top:1px solid #333}
 #reader{display:none;padding:35px 7%;line-height:1.9}
 #reader h2{margin-bottom:15px}
@@ -42,9 +43,14 @@ footer{text-align:center;padding:30px;color:#888;border-top:1px solid #333}
 #authBox .btn{width:100%;margin-bottom:10px}
 #authMsg{color:#ff8a80;margin-bottom:10px;min-height:20px;font-size:14px}
 .linkbtn{background:none;border:0;color:#d6b36a;cursor:pointer;text-decoration:underline;font-size:14px}
+#userBar{display:none;align-items:center;gap:12px;margin-left:20px;color:#d6b36a;font-size:15px}
+#userBar .linkbtn{font-size:13px}
+nav{display:flex;align-items:center;flex-wrap:wrap}
 @media(max-width:600px){
 header{flex-direction:column;gap:15px}
+nav{justify-content:center}
 nav a{margin:5px;font-size:13px}
+#userBar{margin:5px 10px}
 .hero h1{font-size:34px}
 }
 </style>
@@ -57,6 +63,11 @@ nav a{margin:5px;font-size:13px}
 <a href="#home" onclick="goTo('home')">Home</a>
 <a href="#stories" onclick="goTo('stories')">Stories</a>
 <a href="#membership" onclick="goTo('membership')">Membership</a>
+<a href="#" id="loginLink" onclick="openAuthMode('login');return false;">Login</a>
+<span id="userBar">
+<span id="userGreeting"></span>
+<button class="linkbtn" onclick="logout()">Logout</button>
+</span>
 </nav>
 </header>
 
@@ -87,7 +98,8 @@ nav a{margin:5px;font-size:13px}
 <p>2 Days Free Trial</p>
 <p>Unlimited Premium Reading</p>
 <p>Chapter-wise Story Access</p>
-<button class="btn" onclick="startMembership()">Start Free Trial</button>
+<div class="active-msg" id="activeMsg" style="display:none">✅ आप मेंबरशिप ले चुके हैं</div>
+<button class="btn" id="memberBtn" onclick="startMembership()">Start Free Trial</button>
 </div>
 </section>
 
@@ -102,6 +114,7 @@ nav a{margin:5px;font-size:13px}
 <div id="authBox">
 <div class="box">
 <h3 id="authTitle">खाता बनाइए</h3>
+<input id="authName" type="text" maxlength="50" placeholder="आपका नाम">
 <input id="authMobile" type="tel" maxlength="10" placeholder="मोबाइल नंबर (10 अंक)">
 <input id="authPass" type="password" placeholder="पासवर्ड (कम से कम 6 अक्षर)">
 <div id="authMsg"></div>
@@ -213,17 +226,29 @@ window.scrollTo(0,0);
 
 function goTo(id){
 closeReader();
-setTimeout(()=>{
-document.getElementById(id).scrollIntoView();
-}, 0);
+setTimeout(()=>{ document.getElementById(id).scrollIntoView(); }, 0);
 }
 
+/* ---------- Auth ---------- */
 let authMode = "signup";
 let token = localStorage.getItem("btp_token") || "";
 
+function updateAuthUI(){
+document.getElementById("authName").style.display = authMode === "signup" ? "block" : "none";
+document.getElementById("authTitle").textContent = authMode === "signup" ? "खाता बनाइए" : "लॉगिन कीजिए";
+document.getElementById("authSubmit").textContent = authMode === "signup" ? "साइन-अप करें" : "लॉगिन करें";
+document.getElementById("authToggle").textContent = authMode === "signup" ? "पहले से खाता है? लॉगिन करें" : "नया खाता बनाएँ";
+document.getElementById("authMsg").textContent = "";
+}
+
 function openAuth(){
 document.getElementById("authBox").style.display = "flex";
-document.getElementById("authMsg").textContent = "";
+updateAuthUI();
+}
+
+function openAuthMode(mode){
+authMode = mode;
+openAuth();
 }
 
 function closeAuth(){
@@ -232,28 +257,79 @@ document.getElementById("authBox").style.display = "none";
 
 function toggleAuthMode(){
 authMode = authMode === "signup" ? "login" : "signup";
-document.getElementById("authTitle").textContent = authMode === "signup" ? "खाता बनाइए" : "लॉगिन कीजिए";
-document.getElementById("authSubmit").textContent = authMode === "signup" ? "साइन-अप करें" : "लॉगिन करें";
-document.getElementById("authToggle").textContent = authMode === "signup" ? "पहले से खाता है? लॉगिन करें" : "नया खाता बनाएँ";
-document.getElementById("authMsg").textContent = "";
+updateAuthUI();
+}
+
+function showLoggedIn(name){
+document.getElementById("loginLink").style.display = "none";
+document.getElementById("userBar").style.display = "inline-flex";
+document.getElementById("userGreeting").textContent = "नमस्ते, " + (name || "दोस्त");
+}
+
+function showLoggedOut(){
+document.getElementById("loginLink").style.display = "inline";
+document.getElementById("userBar").style.display = "none";
+setSubscribedUI(false);
+}
+
+function setSubscribedUI(subscribed){
+document.getElementById("activeMsg").style.display = subscribed ? "block" : "none";
+document.getElementById("memberBtn").style.display = subscribed ? "none" : "inline-block";
+}
+
+function logout(){
+localStorage.removeItem("btp_token");
+token = "";
+showLoggedOut();
+}
+
+async function checkSession(){
+if(!token){ showLoggedOut(); return; }
+try{
+const res = await fetch(API_URL + "me", {headers: {Authorization: "Bearer " + token}});
+if(!res.ok){
+localStorage.removeItem("btp_token");
+token = "";
+showLoggedOut();
+return;
+}
+const me = await res.json();
+showLoggedIn(me.name);
+setSubscribedUI(!!me.subscribed);
+}catch(e){
+console.error(e);
+}
 }
 
 async function submitAuth(){
+const name = document.getElementById("authName").value.trim();
 const mobile = document.getElementById("authMobile").value.trim();
 const password = document.getElementById("authPass").value;
 const msg = document.getElementById("authMsg");
 msg.textContent = "";
+
+if(authMode === "signup" && name.length < 2){
+msg.textContent = "कृपया अपना नाम लिखिए";
+return;
+}
+
 try{
+const payload = authMode === "signup" ? {name, mobile, password} : {mobile, password};
 const res = await fetch(API_URL + (authMode === "signup" ? "signup" : "login"), {
 method: "POST",
 headers: {"Content-Type": "application/json"},
-body: JSON.stringify({mobile, password})
+body: JSON.stringify(payload)
 });
 const data = await res.json();
-if(!res.ok){ msg.textContent = data.error || "कुछ गड़बड़ हुई"; return; }
+if(!res.ok){
+msg.textContent = data.error || "कुछ गड़बड़ हुई";
+return;
+}
 token = data.token;
 localStorage.setItem("btp_token", token);
 closeAuth();
+showLoggedIn(data.name || name);
+setSubscribedUI(!!data.subscribed);
 if(data.subscribed){
 alert("आपकी मेंबरशिप चालू है।");
 } else {
@@ -264,17 +340,29 @@ msg.textContent = "नेटवर्क की दिक्कत, दोबा
 }
 }
 
+/* ---------- Membership / Payment ---------- */
 async function startMembership(){
-if(!token){ openAuth(); return; }
+if(!token){
+authMode = "signup";
+openAuth();
+return;
+}
 const res = await fetch(API_URL + "me", {headers: {Authorization: "Bearer " + token}});
 if(!res.ok){
 localStorage.removeItem("btp_token");
 token = "";
+showLoggedOut();
+authMode = "signup";
 openAuth();
 return;
 }
 const me = await res.json();
-if(me.subscribed){ alert("आपकी मेंबरशिप पहले से चालू है।"); return; }
+showLoggedIn(me.name);
+if(me.subscribed){
+setSubscribedUI(true);
+alert("आप मेंबरशिप ले चुके हैं।");
+return;
+}
 startPayment();
 }
 
@@ -285,7 +373,10 @@ method: "POST",
 headers: {Authorization: "Bearer " + token}
 });
 const data = await res.json();
-if(!res.ok){ alert(data.error || "सब्सक्रिप्शन नहीं बन पाया"); return; }
+if(!res.ok){
+alert(data.error || "सब्सक्रिप्शन नहीं बन पाया");
+return;
+}
 const options = {
 key: data.key_id,
 subscription_id: data.subscription_id,
@@ -302,6 +393,7 @@ body: JSON.stringify(response)
 });
 const result = await v.json();
 if(v.ok && result.ok){
+setSubscribedUI(true);
 alert("मेंबरशिप चालू हो गई, धन्यवाद!");
 } else {
 alert("पेमेंट की पुष्टि नहीं हो पाई, सपोर्ट से संपर्क कीजिए।");
@@ -316,7 +408,7 @@ alert("नेटवर्क की दिक्कत, दोबारा क�
 }
 
 loadStories();
+checkSession();
 </script>
-
 </body>
 </html>
