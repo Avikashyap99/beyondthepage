@@ -134,6 +134,7 @@ const API_URL = "https://story-api.beyondthepages.workers.dev/";
 let stories = [];
 let currentStory = null;
 let currentChapter = 0;
+let isSubscribed = false;
 
 async function loadStories(){
 const list = document.getElementById("storyList");
@@ -193,17 +194,59 @@ showChapter();
 window.scrollTo(0,0);
 }
 
-function showChapter(){
+/* पहला चैप्टर सबके लिए, आगे के चैप्टर Worker से, सिर्फ मेंबर को */
+async function showChapter(){
 const chapter = currentStory.chapters[currentChapter];
-document.getElementById("chapterTitle").textContent = currentStory.title + " — " + chapter.title;
-document.getElementById("chapterText").textContent = chapter.text;
+const titleEl = document.getElementById("chapterTitle");
+const textEl = document.getElementById("chapterText");
+titleEl.textContent = currentStory.title + " — " + chapter.title;
+
+if(currentChapter === 0 && chapter.text){
+textEl.textContent = chapter.text;
 window.scrollTo(0,0);
+return;
 }
 
-function nextChapter(){
+textEl.textContent = "Loading...";
+try{
+const headers = token ? {Authorization: "Bearer " + token} : {};
+const res = await fetch(
+API_URL + "chapter?story=" + encodeURIComponent(currentStory.id) + "&index=" + currentChapter,
+{headers}
+);
+const data = await res.json();
+
+if(res.ok){
+textEl.textContent = data.text;
+window.scrollTo(0,0);
+return;
+}
+
+if(data.error === "login_required"){
+textEl.textContent = "🔒 आगे पढ़ने के लिए खाता बनाइए और मेंबरशिप लीजिए।";
+currentChapter--;
+authMode = "signup";
+openAuth();
+return;
+}
+if(data.error === "membership_required"){
+textEl.textContent = "🔒 ये चैप्टर सिर्फ मेंबर्स के लिए है। मेंबरशिप लेने के लिए नीचे के बटन से शुरू कीजिए।";
+currentChapter--;
+alert("आगे के चैप्टर के लिए मेंबरशिप चाहिए।");
+closeReader();
+goTo("membership");
+return;
+}
+textEl.textContent = data.error || "कुछ गड़बड़ हुई";
+}catch(e){
+textEl.textContent = "नेटवर्क की दिक्कत, दोबारा कोशिश कीजिए";
+}
+}
+
+async function nextChapter(){
 if(currentChapter < currentStory.chapters.length - 1){
 currentChapter++;
-showChapter();
+await showChapter();
 }else{
 alert("You have reached the last chapter.");
 }
@@ -273,6 +316,7 @@ setSubscribedUI(false);
 }
 
 function setSubscribedUI(subscribed){
+isSubscribed = subscribed;
 document.getElementById("activeMsg").style.display = subscribed ? "block" : "none";
 document.getElementById("memberBtn").style.display = subscribed ? "none" : "inline-block";
 }
